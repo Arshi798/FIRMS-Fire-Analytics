@@ -1,115 +1,169 @@
-# FIRMS Fire Data Downloader 🔥
+# FIRMS Fire Analytics 🔥🌍
 
-This project is a Python tool for downloading **active fire data** from the NASA **FIRMS API**.  
-It checks MAP_KEY status, retrieves dataset availability, fetches fire data for a geographic area (default: Iran), filters high-confidence detections, and saves everything as CSV.
+A Python tool for downloading and analyzing **NASA FIRMS Active Fire Data**.
+
+This script:
+- Checks your FIRMS MAP_KEY validity  
+- Fetches dataset availability  
+- Lets the user choose a satellite sensor  
+- Lets the user enter a custom geographic bounding box  
+- Lets the user enter a custom day range  
+- Downloads fire detections for the selected area  
+- Filters **high-confidence** fire points  
+- Saves all results to CSV
+
+Built for learning APIs, geospatial data handling, and practical Python data processing.
 
 ---
 
 ## ✨ Features
 
-- Check FIRMS MAP_KEY status  
-- Retrieve dataset availability (`data_availability`)  
-- Download fire points for a selected area  
-- Filter high-confidence detections (`confidence = 'h'`)  
-- Save all outputs as CSV (`utf-8-sig` encoding for Excel)  
-- Default geographic bounding box: **Iran**
+- ✔ Check FIRMS MAP_KEY status  
+- ✔ Download dataset availability (`data_availability`)  
+- ✔ Interactive user input (sensor, coordinates, day range)  
+- ✔ Download active fires for any region  
+- ✔ Filter high-confidence fires (`confidence = 'h'`)  
+- ✔ Save results as CSV (UTF-8-SIG for Excel support)  
+- ✔ Default sensors included:
+  - VIIRS_SNPP_NRT  
+  - VIIRS_NOAA20_NRT  
+  - MODIS_NRT  
 
 ---
 
-## 📂 Project Structure
+## 📦 Project Structure
 
+.
+├── firms_program.py
+├── README.md
+└── (generated CSV files)
 
 ---
 
-## 🚀 Installation
+## 🔧 Installation
 
-Install required libraries:
+Install the required Python modules:
 
 ```bash
 pip install requests pandas
 🔑 Get Your MAP_KEY
+You must obtain a MAP_KEY from NASA FIRMS:
 
-Go to:
-https://firms.modaps.eosdis.nasa.gov/api/map_key
-After login, copy your MAP_KEY and place it here in the script:
+👉 https://firms.modaps.eosdis.nasa.gov/api/map_key
+
+After logging in, copy your MAP_KEY and put it in the script:
+
+python
+Copy code
 map_key = "YOUR_MAP_KEY_HERE"
-## 🌍 Geographic Area (Default: Iran)
+⚠️ IMPORTANT:
+Before uploading to GitHub, replace your real MAP_KEY with "YOUR_MAP_KEY_HERE".
 
-This script fetches fire data based on a geographic bounding box.
+🌍 Geographic Area Input
+The script will ask you to enter:
 
-**Default region: Iran**
+Satellite sensor number
 
-Bounding box:
-▶️ How to Run
+Coordinates in bounding box format:
 
-Simply execute:
+Copy code
+west,south,east,north
+Example (Iran):
 
+Copy code
+44,25,63,40
+Day range (e.g. 3 for last 3 days)
+
+Example run:
+
+rust
+Copy code
+Available Satellite Sensors:
+1 -> VIIRS_SNPP_NRT
+2 -> VIIRS_NOAA20_NRT
+3 -> MODIS_NRT
+Select the desired sensor number: 1
+
+Enter coordinates (example: "44.0,25.0,63.0,40.0"): 44,25,63,40
+
+Enter day range (example: 3): 3
+▶️ Running the Program
+Simply run:
+
+bash
+Copy code
 python firms_program.py
+If MAP_KEY is valid, the script will:
 
+Fetch data availability
 
-If MAP_KEY is valid, the following CSV files will be generated:
+Ask for user inputs
+
+Download fire detections
+
+Filter high-confidence fires
+
+Save the results
+
+📊 Output Files
+After running, these CSV files will be created:
 
 File	Description
-availability_data.csv	Dataset min/max dates
-area_fires_data.csv	All detected fire points
-iran_fires_high_conf.csv	Only high-confidence fires
+availability_data.csv	Available FIRMS datasets and date ranges
+area_fires_data.csv	All fire points for selected region
+fires_high_confidence.csv	Only high-confidence detections (confidence = 'h')
 
-All CSV files use UTF-8-SIG encoding for proper Excel display.
+All files are saved with:
+
+ini
+Copy code
+encoding="utf-8-sig"
+so they open correctly in Excel.
 
 🧠 Function Overview
 check_map_key_status(map_key)
-
-Checks MAP_KEY health and prints:
-
-Transaction limit
-
-Current transaction count
-
-Transaction interval
-
-Returns a pandas.Series.
+Checks if MAP_KEY is valid.
+Returns API usage info (limit, current usage, interval).
 
 get_data_availability(map_key)
-
-Downloads the availability CSV for all FIRMS datasets.
-Returns a pandas.DataFrame.
+Fetches dataset min/max dates from FIRMS.
+Returns a DataFrame.
 
 get_area_fires(map_key, source, area_coords, day_range)
+Downloads active fire points for the selected bounding box and days.
+Returns a DataFrame.
 
-Downloads fire detections for the selected area.
+ask_user_inputs()
+Interactively collects:
 
-Defaults:
+Satellite sensor
 
-source="VIIRS_SNPP_NRT"
-area_coords="44,25,63,40"   # Iran
-day_range=3                 # Last 3 days
+Coordinates
 
+Day range
 
-Returns a pandas.DataFrame.
+Validates all inputs and returns them safely.
 
-High-Confidence Filter
+High Confidence Filter
+The script keeps only reliable fire detections:
 
-The script extracts only the reliable detections:
+python
+Copy code
+filtered_df = area_df[area_df['confidence'] == 'h']
+Saved as:
 
-filtered_df = area_data_frame[
-    area_data_frame['confidence'] == 'h'
-]
+Copy code
+fires_high_confidence.csv
+📈 Possible Improvements
+Add map visualization (Folium, Matplotlib, Kepler.gl)
 
+Add GUI or web interface
 
-And saves them as:
+Extend filtering options
 
-iran_fires_high_conf.csv
+Multi-sensor analysis
 
-📈 Future Improvements
+Automation (daily cron jobs)
 
-Add map visualization (heatmap, folium, matplotlib)
-
-Add CLI or UI for selecting countries
-
-Automate filtering & daily updates
-
-Support multiple sensors (MODIS, VIIRS, NOAA20)
 📄 License
-
-MIT License – You are free to use, modify and improve this project.
-
+MIT License – Free to use, modify and distribute
